@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1109" viewBox="0 0 900 1109" role="img" aria-labelledby="title desc">
+<title id="title">Samba Admin — панель управления</title>
+<desc id="desc">Интерфейс панели с демонстрационными данными: сводка, вкладки, общие папки и пользователи.</desc>
+<rect width="900" height="1109" fill="#06110c"/>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;fill:#a9d8bd}
+.title{font-size:30px;font-weight:700;fill:#32e67b}.sub{font-size:15px;fill:#82aa94}
+.section{font-size:20px;font-weight:700;fill:#42e981}.label{font-size:15px;font-weight:700;fill:#4fd788}
+.small{font-size:13px}.tiny{font-size:12px}.value{font-size:30px;font-weight:700;fill:#48e683}
+.panel{fill:#081710;stroke:#286b45;stroke-width:1.5}.line{stroke:#286b45;stroke-width:1.5}
+.btn{fill:#0a1b12;stroke:#3c9d65;stroke-width:1.2}.danger{fill:#171313;stroke:#8b4554;stroke-width:1.2}
+.green{fill:#50e68a}.muted{fill:#6e9c81}.red{fill:#e78698}.white{fill:#d4ebdd}
+</style>
+<text x="35" y="48" class="title">Samba Admin — панель управления</text>
+<text x="35" y="75" class="sub">Реальный интерфейс · демонстрационные данные</text>
+<circle cx="53" cy="109" r="15" fill="#35d979"/><text x="53" y="115" text-anchor="middle" font-size="18" font-weight="700" fill="#06110c">1</text>
+<text x="80" y="116" class="section">Сводка и основные разделы</text>
+<rect x="35" y="140" width="830" height="245" rx="0" class="panel"/>
+<text x="53" y="166" class="small white">root@fileserver:~# samba-admin --panel</text>
+<text x="505" y="166" class="tiny muted">[ О проекте ]  [ GitHub ]</text>
+<circle cx="690" cy="161" r="6" fill="#e4c34d"/>
+<circle cx="709" cy="161" r="6" fill="#48b9dc"/>
+<circle cx="728" cy="161" r="6" fill="#dc684f"/>
+<circle cx="747" cy="161" r="6" fill="#c065c8"/>
+<circle cx="766" cy="161" r="6" fill="#d4d4d4"/>
+<text x="843" y="166" class="tiny muted" text-anchor="end">[ выйти ]</text>
+<line x1="35" y1="181" x2="865" y2="181" class="line"/>
+<rect x="50.0" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="145.0" y="233" class="value" text-anchor="middle">2</text>
+<text x="145.0" y="258" class="tiny muted" text-anchor="middle">шары</text>
+<rect x="252.5" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="347.5" y="233" class="value" text-anchor="middle">2/3</text>
+<text x="347.5" y="258" class="tiny muted" text-anchor="middle">пользователи с доступом</text>
+<rect x="455.0" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="550.0" y="233" class="value" text-anchor="middle">3</text>
+<text x="550.0" y="258" class="tiny muted" text-anchor="middle">файла в карантине</text>
+<rect x="657.5" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="752.5" y="233" class="value" text-anchor="middle">0</text>
+<text x="752.5" y="258" class="tiny muted" text-anchor="middle">ошибок</text>
+<rect x="50" y="290" width="225" height="26" rx="2" class="btn"/>
+<text x="162.5" y="308" class="tiny green" text-anchor="middle">[ Шары и пользователи ]</text>
+<rect x="287" y="290" width="115" height="26" rx="2" class="btn"/>
+<text x="344.5" y="308" class="tiny green" text-anchor="middle">[ Диски ]</text>
+<rect x="414" y="290" width="155" height="26" rx="2" class="btn"/>
+<text x="491.5" y="308" class="tiny green" text-anchor="middle">[ Мониторинг ]</text>
+<rect x="581" y="290" width="185" height="26" rx="2" class="btn"/>
+<text x="673.5" y="308" class="tiny green" text-anchor="middle">[ Active Directory ]</text>
+<rect x="778" y="290" width="87" height="26" rx="2" class="btn"/>
+<text x="821.5" y="308" class="tiny green" text-anchor="middle">[ Логи ]</text>
+<rect x="50" y="326" width="145" height="26" rx="2" class="btn"/>
+<text x="122.5" y="344" class="tiny green" text-anchor="middle">[ Администраторы ]</text>
+<rect x="207" y="326" width="120" height="26" rx="2" class="btn"/>
+<text x="267.0" y="344" class="tiny green" text-anchor="middle">[ Обновления ]</text>
+<circle cx="53" cy="422" r="15" fill="#35d979"/><text x="53" y="428" text-anchor="middle" font-size="18" font-weight="700" fill="#06110c">2</text>
+<text x="80" y="429" class="section">Шары, права доступа и пользователи</text>
+<rect x="35" y="452" width="830" height="370" rx="0" class="panel"/>
+<text x="53" y="480" class="label">ШАРЫ</text>
+<rect x="53" y="495" width="794" height="34" rx="0" class="panel"/>
+<text x="66" y="517" class="small muted">фильтр по имени шары…</text>
+<circle cx="63" cy="555" r="3" fill="#54e68b"/>
+<text x="75" y="560" class="small green">documents  /srv/documents  ·  staff  ·  OK</text>
+<text x="75" y="582" class="tiny muted">корзина: 3 файла · антивирус: вкл · квота: 50 ГБ</text>
+<text x="75" y="601" class="tiny muted">полный аудит: вкл · теневые копии: вкл</text>
+<rect x="480" y="542" width="85" height="26" rx="2" class="btn"/>
+<text x="522.5" y="560" class="tiny green" text-anchor="middle">read-only</text>
+<rect x="574" y="542" width="150" height="26" rx="2" class="btn"/>
+<text x="649.0" y="560" class="tiny green" text-anchor="middle">группа доступа</text>
+<rect x="733" y="542" width="114" height="26" rx="2" class="btn"/>
+<text x="790.0" y="560" class="tiny green" text-anchor="middle">доступ по IP</text>
+<rect x="510" y="575" width="130" height="26" rx="2" class="btn"/>
+<text x="575.0" y="593" class="tiny green" text-anchor="middle">типы файлов</text>
+<rect x="649" y="575" width="130" height="26" rx="2" class="btn"/>
+<text x="714.0" y="593" class="tiny green" text-anchor="middle">корзина (3)</text>
+<rect x="788" y="575" width="59" height="26" rx="2" class="danger"/>
+<text x="817.5" y="593" class="tiny red" text-anchor="middle">очистить</text>
+<rect x="555" y="608" width="100" height="26" rx="2" class="btn"/>
+<text x="605.0" y="626" class="tiny green" text-anchor="middle">антивирус</text>
+<rect x="664" y="608" width="90" height="26" rx="2" class="btn"/>
+<text x="709.0" y="626" class="tiny green" text-anchor="middle">квота</text>
+<rect x="763" y="608" width="84" height="26" rx="2" class="btn"/>
+<text x="805.0" y="626" class="tiny green" text-anchor="middle">бэкап</text>
+<circle cx="63" cy="660" r="3" fill="#54e68b"/>
+<text x="75" y="665" class="small green">public  /srv/public  ·  ГОСТЕВОЙ</text>
+<text x="75" y="687" class="tiny muted">гостевой доступ · 192.168.1.0/24</text>
+<rect x="390" y="646" width="85" height="26" rx="2" class="btn"/>
+<text x="432.5" y="664" class="tiny green" text-anchor="middle">read-only</text>
+<rect x="484" y="646" width="130" height="26" rx="2" class="btn"/>
+<text x="549.0" y="664" class="tiny green" text-anchor="middle">группа доступа</text>
+<rect x="623" y="646" width="110" height="26" rx="2" class="btn"/>
+<text x="678.0" y="664" class="tiny green" text-anchor="middle">доступ по IP</text>
+<rect x="742" y="646" width="105" height="26" rx="2" class="btn"/>
+<text x="794.5" y="664" class="tiny green" text-anchor="middle">типы файлов</text>
+<rect x="450" y="680" width="105" height="26" rx="2" class="btn"/>
+<text x="502.5" y="698" class="tiny green" text-anchor="middle">корзина</text>
+<rect x="564" y="680" width="100" height="26" rx="2" class="btn"/>
+<text x="614.0" y="698" class="tiny green" text-anchor="middle">антивирус</text>
+<rect x="673" y="680" width="80" height="26" rx="2" class="btn"/>
+<text x="713.0" y="698" class="tiny green" text-anchor="middle">квота</text>
+<rect x="762" y="680" width="85" height="26" rx="2" class="btn"/>
+<text x="804.5" y="698" class="tiny green" text-anchor="middle">бэкап</text>
+<rect x="530" y="713" width="140" height="26" rx="2" class="btn"/>
+<text x="600.0" y="731" class="tiny green" text-anchor="middle">теневые копии</text>
+<rect x="679" y="713" width="105" height="26" rx="2" class="btn"/>
+<text x="731.5" y="731" class="tiny green" text-anchor="middle">полный аудит</text>
+<rect x="793" y="713" width="54" height="26" rx="2" class="danger"/>
+<text x="820.0" y="731" class="tiny red" text-anchor="middle">убрать</text>
+<rect x="53" y="766" width="145" height="26" rx="2" class="btn"/>
+<text x="125.5" y="784" class="tiny green" text-anchor="middle">[ обновить список ]</text>
+<rect x="35" y="844" width="830" height="220" rx="0" class="panel"/>
+<text x="53" y="872" class="label">ПОЛЬЗОВАТЕЛИ И ДОСТУП К ШАРЕ</text>
+<rect x="53" y="888" width="794" height="34" rx="0" class="panel"/>
+<text x="66" y="910" class="small muted">фильтр по имени пользователя…</text>
+<circle cx="63" cy="942" r="3" fill="#54e68b"/>
+<text x="75" y="947" class="small green">ivan</text>
+<rect x="675" y="927" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="945" class="tiny green" text-anchor="middle">отключить шару</text>
+<rect x="795" y="927" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="945" class="tiny red" text-anchor="middle">удалить</text>
+<circle cx="63" cy="977" r="3" fill="#54e68b"/>
+<text x="75" y="982" class="small green">maria</text>
+<rect x="675" y="962" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="980" class="tiny green" text-anchor="middle">отключить шару</text>
+<rect x="795" y="962" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="980" class="tiny red" text-anchor="middle">удалить</text>
+<circle cx="63" cy="1012" r="3" fill="#54e68b"/>
+<text x="75" y="1017" class="small green">archive</text>
+<rect x="675" y="997" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="1015" class="tiny green" text-anchor="middle">включить шару</text>
+<rect x="795" y="997" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="1015" class="tiny red" text-anchor="middle">удалить</text>
+<rect x="53" y="1025" width="145" height="26" rx="2" class="btn"/>
+<text x="125.5" y="1043" class="tiny green" text-anchor="middle">[ обновить список ]</text>
+<text x="35" y="1092" class="tiny muted">На скриншоте показаны тестовые шары documents и public.</text>
+</svg>
