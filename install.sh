@@ -42,6 +42,7 @@ fi
 for f in app.py samba-admin-helper.sh templates/index.html templates/login.html sambapanel.service samba-recycle-cleanup.sh samba-recycle-cleanup.service samba-recycle-cleanup.timer samba-backup.sh samba-backup.service samba-backup.timer samba-restore.sh samba-shadow.sh samba-shadow.service samba-shadow.timer logrotate-sambapanel.conf logrotate-full-audit.conf samba-panel-monitor.sh samba-panel-monitor.service samba-panel-monitor.timer; do
     [[ -f "$SCRIPT_DIR/$f" ]] || fail "не найден файл '$f' — запускай install.sh из корня проекта"
 done
+[[ -d "$SCRIPT_DIR/panel" ]] || fail "не найден каталог 'panel' — используйте полную версию проекта"
 
 # Необязательные файлы (уведомления о падении сервисов) — их отсутствие в
 # конкретной сборке не должно останавливать установку целиком, поэтому не
@@ -276,7 +277,7 @@ chmod 750 /var/log/sambapanel
 
 step "копирую проект в $PANEL_DIR"
 mkdir -p "$PANEL_DIR"
-cp -r "$SCRIPT_DIR/app.py" "$SCRIPT_DIR/templates" "$PANEL_DIR/"
+cp -r "$SCRIPT_DIR/app.py" "$SCRIPT_DIR/panel" "$SCRIPT_DIR/templates" "$PANEL_DIR/"
 [[ -d "$SCRIPT_DIR/static" ]] && cp -r "$SCRIPT_DIR/static" "$PANEL_DIR/"
 if [[ -f "$SCRIPT_DIR/VERSION" ]]; then
     cp "$SCRIPT_DIR/VERSION" "$PANEL_DIR/VERSION"

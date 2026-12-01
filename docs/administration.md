@@ -631,7 +631,7 @@ sudo useradd -r -m -d /opt/sambapanel -s /usr/sbin/nologin www-panel
 
 # Скопировать проект
 sudo mkdir -p /opt/sambapanel
-sudo cp -r app.py templates VERSION /opt/sambapanel/
+sudo cp -r app.py panel templates VERSION /opt/sambapanel/
 sudo chown -R www-panel:www-panel /opt/sambapanel
 
 # Хелпер-скрипт и sudoers-правило

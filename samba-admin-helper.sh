@@ -39,6 +39,7 @@ AD_MARKER_END="# --- END AD INTEGRATION ---"
 FORBIDDEN_PATHS="/ /etc /root /boot /bin /sbin /usr /var /home /proc /sys /dev /lib /lib64"
 
 SHARES_DB="/etc/sambapanel/shares.db"
+SHARES_DB_STORE="${SAMBAPANEL_SHARES_DB_STORE:-/opt/sambapanel/panel/shares_db.py}"
 PANEL_CONF="/etc/samba/panel-shares.conf"
 SHADOW_CONF="/etc/sambapanel/shadow.conf"
 SHADOW_DB="/etc/sambapanel/shadow_shares.db"
@@ -323,7 +324,11 @@ validate_full_audit() {
 
 ensure_db() {
     mkdir -p "$(dirname "$SHARES_DB")"
-    touch "$SHARES_DB"
+    if [[ -f "$SHARES_DB_STORE" ]]; then
+        python3 "$SHARES_DB_STORE" migrate --path "$SHARES_DB" >/dev/null || exit 1
+    else
+        touch "$SHARES_DB"
+    fi
 }
 
 regenerate_conf() {
@@ -1278,6 +1283,22 @@ case "$cmd" in
     else
         tail -n 200 "$FILE_AUDIT_LOG"
     fi
+    ;;
+
+  shares_db_status)
+    if [[ ! -f "$SHARES_DB_STORE" ]]; then
+        echo "ERROR: слой shares.db не установлен" >&2
+        exit 1
+    fi
+    python3 "$SHARES_DB_STORE" inspect --path "$SHARES_DB"
+    ;;
+
+  shares_db_migrate)
+    if [[ ! -f "$SHARES_DB_STORE" ]]; then
+        echo "ERROR: слой shares.db не установлен" >&2
+        exit 1
+    fi
+    python3 "$SHARES_DB_STORE" migrate --path "$SHARES_DB"
     ;;
 
   list_shares)

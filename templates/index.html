@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>samba-admin :: panel</title>
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
@@ -320,11 +321,40 @@
   .modal-add-row input { margin-bottom: 0; flex: 1; }
   .modal-add-row button { flex-shrink: 0; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .skip-link { position:fixed; top:8px; left:8px; z-index:1200; padding:12px; background:var(--bg); color:var(--fg); transform:translateY(-160%); }
+  .skip-link:focus { transform:translateY(0); }
+  :focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+  .theme-dot { min-width:24px; min-height:24px; }
+  .audit-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+  .audit-filters label { font-size:12px; }
+  .audit-filters input,.audit-filters select { width:100%; min-height:44px; }
+  .operation-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:10px 0; border-bottom:1px solid var(--fg-dim); }
+  .operation-status { white-space:nowrap; }
+  .operation-error { color:var(--red); }
+  @media (max-width: 700px) {
+    .wrap { padding:12px 10px 40px; }
+    header { align-items:flex-start; flex-wrap:wrap; gap:12px; }
+    .tabs-bar { display:flex; overflow-x:auto; }
+    .tab-btn { min-height:44px; white-space:nowrap; }
+    button,input,select { min-height:44px; }
+    button { touch-action:manipulation; }
+    .audit-filters { grid-template-columns:1fr 1fr; }
+    .modal-box { width:calc(100% - 32px); max-width:560px; max-height:90dvh; overflow:auto; }
+    .modal-actions { flex-wrap:wrap; }
+    .operation-row { grid-template-columns:1fr; }
+  }
+  @media (max-width: 420px) { .audit-filters { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    #matrix-bg { display:none; }
+  }
 </style>
 </head>
 <body>
-<canvas id="matrix-bg"></canvas>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
+<canvas id="matrix-bg" aria-hidden="true"></canvas>
 <div class="wrap">
+  <main id="main-content" tabindex="-1">
   <header>
     <h1>root@fileserver:~# samba-admin --panel</h1>
     <div class="row" style="gap:16px;">
@@ -337,7 +367,7 @@
         <span class="theme-dot" data-theme="blood" style="background:#ff4d4d;" onclick="setTheme('blood')"></span>
         <span class="theme-dot" data-theme="mono" style="background:#e8e8e8;" onclick="setTheme('mono')"></span>
       </div>
-      <a href="{{ url_for('logout') }}">[ выйти ]</a>
+      <a href="{{ url_for('administration.logout') }}">[ выйти ]</a>
     </div>
   </header>
 
@@ -705,12 +735,19 @@
 
     <div class="panel userlist">
       <h2>Журнал действий</h2>
-      <p class="modal-sub" style="margin:0 0 8px;">Кто и когда что менял через панель (по IP — отдельных админ-аккаунтов пока нет). Последние 200 записей, самые новые сверху.</p>
-      <div class="output-box" id="auditlog-output">
+      <p class="modal-sub" style="margin:0 0 8px;">Именные учётные записи администраторов, действия и результаты. Последние 200 совпадений, самые новые сверху.</p>
+      <form id="audit-filters" class="audit-filters" onsubmit="event.preventDefault(); refreshAuditLog();">
+        <label>Администратор<input id="audit-filter-admin" list="audit-admins" autocomplete="off"></label>
+        <datalist id="audit-admins"></datalist>
+        <label>Шара<input id="audit-filter-share" list="audit-shares" autocomplete="off"></label>
+        <datalist id="audit-shares"></datalist>
+        <label>С даты<input id="audit-filter-from" type="date"></label>
+        <label>По дату<input id="audit-filter-to" type="date"></label>
+        <label>Результат<select id="audit-filter-result"><option value="">все</option><option value="OK">успех</option><option value="FAIL">ошибка</option></select></label>
+        <div class="row"><button type="submit">[ применить ]</button><button type="button" onclick="resetAuditFilters()">[ сбросить ]</button></div>
+      </form>
+      <div class="output-box" id="auditlog-output" aria-live="polite">
         <span class="badge-off">загрузка...</span>
-      </div>
-      <div class="row" style="margin-top:10px;">
-        <button onclick="refreshAuditLog()">[ обновить сейчас ]</button>
       </div>
     </div>
 
@@ -895,9 +932,15 @@
     </div>
   </div>
 
+  <section class="panel userlist" id="operations-panel" aria-labelledby="operations-title" hidden>
+    <h2 id="operations-title">Операции</h2>
+    <div id="operations-list" role="status" aria-live="polite"></div>
+  </section>
+
   <div class="panel console" id="console">
     <span class="line-ok">$ system ready. ожидание команд<span class="cursor">&nbsp;</span></span>
   </div>
+  </main>
 </div>
 
   <div class="modal-overlay" id="hosts-modal-overlay" onclick="if(event.target===this)closeHostsModal()">
@@ -1119,13 +1162,10 @@ const CSRF_TOKEN = "{{ csrf_token() }}";
 // авто-обновления на вкладке "Мониторинг") — панель обычно открыта часами,
 // не было смысла грузить CPU/GPU ради фоновой красоты, которую никто не
 // смотрит, пока вкладка свёрнута или на заднем плане.
-// Намеренно НЕ проверяем prefers-reduced-motion — это личная админ-панель,
-// а не публичный продукт, и раньше эта проверка тихо отключала эффект тем,
-// кто явно его хотел (диагностировано через реальную проверку в консоли
-// браузера: matchMedia(...).matches оказался true у системы админа).
+// При prefers-reduced-motion декоративный фон не запускается.
 (function initMatrixBackground() {
   const canvas = document.getElementById('matrix-bg');
-  if (!canvas) return;
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const ctx = canvas.getContext('2d');
   const FONT_SIZE = 20;
@@ -1230,18 +1270,22 @@ function stepNumberInput(id, direction) {
 }
 
 async function post(url, body) {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN},
-    body: JSON.stringify(body)
-  });
-  return res.json();
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN},
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  } catch (error) {
+    return {ok:false, message:'Нет связи с панелью. Проверьте сеть и повторите действие.', error:{code:'network_error'}};
+  }
 }
 
 function renderOutput(prefix, data) {
   logLine('$ ' + prefix, 'line-cmd');
-  const lines = (data.output || '').split('\n').filter(Boolean);
-  lines.forEach(l => logLine(l, l.startsWith('ERROR') ? 'line-err' : 'line-ok'));
+  const text = data.message || data.output || 'Нет ответа от сервера';
+  text.split('\n').filter(Boolean).forEach(line => logLine(line, data.ok ? 'line-ok' : 'line-err'));
 }
 
 async function createUser() {
@@ -2232,9 +2276,8 @@ async function joinAd() {
 
   logLine('$ ad_join ' + workgroup + ' ' + realm + ' (выполняется, может занять минуту)...', 'line-cmd');
   const data = await post('/api/ad_join', {workgroup, realm, range_start, range_end, admin_user, admin_password});
-  renderOutput('ad_join ' + workgroup + ' ' + realm, data);
+  trackQueuedOperation(data, 'ad_join ' + workgroup + ' ' + realm, refreshAdStatus);
   document.getElementById('ad-admin-password').value = '';
-  if (data.ok) refreshAdStatus();
 }
 
 async function leaveAd() {
@@ -2247,9 +2290,8 @@ async function leaveAd() {
   if (!confirm('Выйти из домена? Локальные пользователи и шары не тронутся, но доступ AD-пользователей пропадёт.')) return;
 
   const data = await post('/api/ad_leave', {admin_user, admin_password});
-  renderOutput('ad_leave ' + admin_user, data);
+  trackQueuedOperation(data, 'ad_leave ' + admin_user, refreshAdStatus);
   document.getElementById('ad-leave-admin-password').value = '';
-  if (data.ok) refreshAdStatus();
 }
 
 async function refreshAdUsers() {
@@ -2679,8 +2721,8 @@ async function runBackupNow() {
   box.style.display = 'block';
   box.textContent = 'запускаю...';
   const data = await post('/api/run_backup_now', {});
-  box.textContent = data.output || '(пусто)';
-  if (data.ok) refreshBackupConfig();
+  box.textContent = data.message || data.output || '(пусто)';
+  trackQueuedOperation(data, 'run_backup_now', refreshBackupConfig);
 }
 
 async function saveBackupSchedule() {
@@ -2741,8 +2783,8 @@ async function runShadowSnapshotsNow() {
   box.style.display = 'block';
   box.textContent = 'запускаю...';
   const data = await post('/api/run_shadow_snapshots_now', {});
-  box.textContent = data.output || '(пусто)';
-  if (data.ok) refreshShadowConfig();
+  box.textContent = data.message || data.output || '(пусто)';
+  trackQueuedOperation(data, 'run_shadow_snapshots_now', refreshShadowConfig);
 }
 
 async function refreshBackupFiles() {
@@ -3223,23 +3265,94 @@ async function unmountDiskConfirm(mountpoint) {
   refreshDisks();
 }
 
+const operationLabels = {queued:'ожидает', running:'выполняется', completed:'завершено', error:'ошибка'};
+const operationWatchers = new Map();
+const operationCallbacks = new Map();
+
+function trackQueuedOperation(data, prefix, callback) {
+  renderOutput(prefix, data);
+  if (data.operation_id) {
+    if (callback) operationCallbacks.set(data.operation_id, callback);
+    trackOperation(data.operation_id);
+  }
+}
+
+async function trackOperation(id) {
+  if (operationWatchers.has(id)) return;
+  operationWatchers.set(id, true);
+  try {
+    while (true) {
+      const response = await fetch('/api/operations/' + encodeURIComponent(id));
+      const data = await response.json();
+      if (!data.ok) break;
+      renderOperation(data.operation);
+      if (['completed','error'].includes(data.operation.status)) {
+        const callback = operationCallbacks.get(id);
+        if (callback) callback(data.operation);
+        operationCallbacks.delete(id);
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    }
+  } catch (error) {
+    logLine('Не удалось обновить состояние операции', 'line-err');
+  } finally { operationWatchers.delete(id); }
+}
+
+function renderOperation(operation) {
+  const panel = document.getElementById('operations-panel');
+  panel.hidden = false;
+  let row = document.getElementById('operation-' + operation.id);
+  if (!row) {
+    row = document.createElement('div'); row.id = 'operation-' + operation.id; row.className = 'operation-row';
+    document.getElementById('operations-list').prepend(row);
+  }
+  row.innerHTML = `<span>${escapeHtml(operation.title)}<br><small>${escapeHtml(operation.created_at)}</small></span><span class="operation-status ${operation.status === 'error' ? 'operation-error' : ''}">[ ${escapeHtml(operationLabels[operation.status] || operation.status)} ]</span>`;
+}
+
+async function refreshOperations() {
+  try {
+    const response = await fetch('/api/operations');
+    const data = await response.json();
+    (data.operations || []).forEach(operation => {
+      renderOperation(operation);
+      if (['queued','running'].includes(operation.status)) trackOperation(operation.id);
+    });
+  } catch (error) { /* панель остаётся доступной при временном сбое сети */ }
+}
+
 async function refreshAuditLog() {
   const box = document.getElementById('auditlog-output');
   if (!box.dataset.loaded) box.innerHTML = '<span class="badge-off">загрузка...</span>';
-  const res = await fetch('/api/audit_log');
-  const data = await res.json();
-  const text = (data.output || '').trim();
-  box.dataset.loaded = '1';
-  if (!text) {
-    smoothBoxUpdate(box, '<span class="badge-off">журнал пока пуст</span>');
-    return;
-  }
-  const lines = text.split('\n');
-  const html = lines.map(l => {
-    const cls = l.includes('| FAIL') ? 'line-fail' : '';
-    return `<span class="${cls}">${escapeHtml(l)}</span>`;
-  }).join('\n');
-  smoothBoxUpdate(box, html);
+  const params = new URLSearchParams({
+    admin:document.getElementById('audit-filter-admin').value.trim(),
+    share:document.getElementById('audit-filter-share').value.trim(),
+    date_from:document.getElementById('audit-filter-from').value,
+    date_to:document.getElementById('audit-filter-to').value,
+    result:document.getElementById('audit-filter-result').value
+  });
+  try {
+    const res = await fetch('/api/audit_log?' + params.toString());
+    const data = await res.json();
+    box.dataset.loaded = '1';
+    if (!data.ok) { smoothBoxUpdate(box, `<span class="line-fail">${escapeHtml(data.message || data.output)}</span>`); return; }
+    ['admins','shares'].forEach(kind => {
+      const list = document.getElementById('audit-' + kind);
+      const values = (data.facets && data.facets[kind]) || [];
+      list.innerHTML = values.map(value => `<option value="${escapeHtml(value)}"></option>`).join('');
+    });
+    if (!data.entries || !data.entries.length) { smoothBoxUpdate(box, '<span class="badge-off">записей по фильтру нет</span>'); return; }
+    const html = data.entries.map(entry => {
+      const text = `${entry.timestamp} | ${entry.admin} | ${entry.result} | ${entry.action}${entry.detail ? ' | ' + entry.detail : ''}`;
+      return `<span class="${entry.result === 'FAIL' ? 'line-fail' : ''}">${escapeHtml(text)}</span>`;
+    }).join('\n');
+    smoothBoxUpdate(box, html);
+  } catch (error) { smoothBoxUpdate(box, '<span class="line-fail">Нет связи с панелью</span>'); }
+}
+
+function resetAuditFilters() {
+  document.getElementById('audit-filters').reset();
+  refreshAuditLog();
 }
 
 async function refreshFileAuditLog() {
@@ -3283,11 +3396,18 @@ let monitorTimer = null;
 const MONITOR_REFRESH_MS = 5000;
 
 function showTab(tabName) {
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('tab-content-active'));
-  document.getElementById('tab-' + tabName).classList.add('tab-content-active');
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.remove('tab-content-active');
+    el.setAttribute('aria-hidden', 'true');
+  });
+  const activePanel = document.getElementById('tab-' + tabName);
+  activePanel.classList.add('tab-content-active');
+  activePanel.setAttribute('aria-hidden', 'false');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('tab-active'); b.setAttribute('aria-selected', 'false'); b.tabIndex = -1;
+  });
   const btn = document.getElementById('tabbtn-' + tabName);
-  if (btn) btn.classList.add('tab-active');
+  if (btn) { btn.classList.add('tab-active'); btn.setAttribute('aria-selected', 'true'); btn.tabIndex = 0; }
   currentTab = tabName;
 
   if (tabName === 'monitor') {
@@ -3355,8 +3475,75 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// --- Клавиатурная доступность вкладок, диалогов и динамических списков ---
+(function initAccessibility() {
+  const tabs = [...document.querySelectorAll('.tab-btn')];
+  const tabbar = document.querySelector('.tabs-bar');
+  tabbar.setAttribute('role', 'tablist'); tabbar.setAttribute('aria-label', 'Разделы панели');
+  tabs.forEach(button => {
+    const name = button.id.replace('tabbtn-', '');
+    button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', 'tab-' + name);
+    button.setAttribute('aria-selected', button.classList.contains('tab-active') ? 'true' : 'false');
+    button.tabIndex = button.classList.contains('tab-active') ? 0 : -1;
+    const panel = document.getElementById('tab-' + name);
+    if (panel) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', button.id); panel.setAttribute('aria-hidden', panel.classList.contains('tab-content-active') ? 'false' : 'true'); }
+  });
+  tabbar.addEventListener('keydown', event => {
+    const current = tabs.indexOf(document.activeElement); if (current < 0) return;
+    let next = null;
+    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+    if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    if (next !== null) { event.preventDefault(); showTab(tabs[next].id.replace('tabbtn-', '')); tabs[next].focus(); }
+  });
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    dot.tabIndex = 0; dot.setAttribute('role', 'button'); dot.setAttribute('aria-label', 'Тема ' + dot.dataset.theme);
+    dot.addEventListener('keydown', event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); setTheme(dot.dataset.theme); } });
+  });
+
+  const returnFocus = new WeakMap();
+  const closeHandlers = {'hosts-modal-overlay':'closeHostsModal','veto-modal-overlay':'closeVetoModal','recycle-modal-overlay':'closeRecycleModal','shadow-modal-overlay':'closeShadowModal','quota-modal-overlay':'closeQuotaModal','recyclebrowser-modal-overlay':'closeRecycleBrowser','mount-modal-overlay':'closeMountModal','dirbrowser-modal-overlay':'closeDirBrowser','group-modal-overlay':'closeGroupModal'};
+  const overlays = [...document.querySelectorAll('.modal-overlay')];
+  const focusable = overlay => [...overlay.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
+  overlays.forEach(overlay => {
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
+    const title = overlay.querySelector('.modal-title'); if (title) { title.id = overlay.id + '-title'; overlay.setAttribute('aria-labelledby', title.id); }
+  });
+  const observer = new MutationObserver(() => overlays.forEach(overlay => {
+    if (getComputedStyle(overlay).display !== 'none' && !overlay.dataset.open) {
+      overlay.dataset.open = '1'; returnFocus.set(overlay, document.activeElement);
+      const target = focusable(overlay)[0]; if (target) setTimeout(() => target.focus(), 0);
+    } else if (getComputedStyle(overlay).display === 'none' && overlay.dataset.open) {
+      delete overlay.dataset.open; const previous = returnFocus.get(overlay); if (previous && previous.isConnected) previous.focus();
+    }
+  }));
+  overlays.forEach(overlay => observer.observe(overlay, {attributes:true, attributeFilter:['style','class']}));
+  document.addEventListener('keydown', event => {
+    const overlay = overlays.find(item => getComputedStyle(item).display !== 'none'); if (!overlay) return;
+    if (event.key === 'Escape') { event.preventDefault(); const handler = closeHandlers[overlay.id]; if (handler && window[handler]) window[handler](); return; }
+    if (event.key === 'Tab') {
+      const items = focusable(overlay); if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    if (['Enter',' '].includes(event.key) && document.activeElement.closest('#dirbrowser-list .hosts-row')) {
+      event.preventDefault(); document.activeElement.ondblclick();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (['Enter',' '].includes(event.key) && document.activeElement.classList.contains('ad-user-row')) {
+      event.preventDefault(); document.activeElement.click();
+    }
+  });
+  const keyboardRows = () => document.querySelectorAll('#dirbrowser-list .hosts-row,.ad-user-row').forEach(row => { row.tabIndex = 0; row.setAttribute('role', 'button'); });
+  keyboardRows(); new MutationObserver(keyboardRows).observe(document.body, {childList:true, subtree:true});
+})();
+
 refreshUsers();
 refreshShares();
+refreshOperations();
 checkForUpdateBanner();
 </script>
 </body>
