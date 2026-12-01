@@ -20,7 +20,7 @@ os.environ.setdefault("SAMBAPANEL_SECRET", "test-secret-for-pytest-0123456789")
 os.environ.setdefault("SAMBAPANEL_ADMINS_DB", "/tmp/pytest-sambapanel-admins.db")
 os.environ.setdefault("SAMBAPANEL_AUDIT_LOG", "/tmp/pytest-sambapanel-audit.log")
 
-import app as appmod  # noqa: E402
+import app as appmod
 
 
 @pytest.fixture
@@ -108,7 +108,7 @@ def test_validate_share_group_field_guest():
 
 
 def test_validate_share_group_field_ad_group():
-    ok, normalized = appmod.validate_share_group_field("AD:Domain Admins".replace(" ", ""))
+    ok, _normalized = appmod.validate_share_group_field("AD:Domain Admins".replace(" ", ""))
     assert ok is True
 
 
