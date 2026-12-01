@@ -567,7 +567,7 @@ case "$cmd" in
         ;;
       off)
         gpasswd -d "$username" "$SHAREGROUP" 2>/dev/null || true
-        log "OK: '$username' удалён из $SHAREGROUP (доступ к шаре выключён)"
+        log "OK: '$username' удалён из $SHAREGROUP (доступ к шаре выключен)"
         ;;
       *)
         echo "ERROR: действие должно быть 'on' или 'off'" >&2
@@ -1257,7 +1257,7 @@ case "$cmd" in
     fi
 
     line="$(grep "^${name}|" "$SHARES_DB")"
-    IFS='|' read -r n p g w h v rc rd av q b _ <<< "$line"
+    IFS='|' read -r n p g w h v rc rd av q b a e <<< "$line"
     grep -v "^${name}|" "$SHARES_DB" > "$SHARES_DB.tmp" || true
     echo "${n}|${p}|${g}|${w}|${h:-ALL}|${v:-NONE}|${rc:-no}|${rd:-0}|${av:-no}|${q:-0}|${b:-no}|${full_audit}|${e:-no}" >> "$SHARES_DB.tmp"
     mv "$SHARES_DB.tmp" "$SHARES_DB"
