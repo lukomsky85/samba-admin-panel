@@ -78,7 +78,10 @@ if [[ -z "$archive_arg" ]]; then
 fi
 
 if [[ "$archive_arg" == "latest" ]]; then
-    archive="$(ls -t "${archives[@]}" | head -1)"
+    # Не используем `ls | head -1` под pipefail: при большом списке ls может
+    # получить SIGPIPE после выхода head, и скрипт завершится до восстановления.
+    archives_by_mtime="$(ls -t "${archives[@]}")"
+    archive="${archives_by_mtime%%$'\n'*}"
 else
     archive="${BACKUP_DEST}/${archive_arg}"
 fi
@@ -97,7 +100,9 @@ echo "Путь:   $share_path"
 echo "Архив:  $archive"
 echo
 echo "Содержимое архива (это просто просмотр, ничего ещё не менялось на диске):"
-tar tzf "$archive" | head -30
+# sed читает поток до конца, в отличие от head. Поэтому tar не получает
+# SIGPIPE после 30-й строки, а set -o pipefail не обрывает восстановление.
+tar tzf "$archive" | sed -n '1,30p'
 total_count="$(tar tzf "$archive" | wc -l)"
 if [[ "$total_count" -gt 30 ]]; then
     echo "  ... и ещё $((total_count - 30)) записей"
