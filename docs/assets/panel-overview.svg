@@ -1,19 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-  xmlns:xlink="http://www.w3.org/1999/xlink"
-  width="600" height="739" viewBox="0 0 600 739"
-  role="img" aria-labelledby="title desc">
-  <title id="title">Samba Admin — панель управления</title>
-  <desc id="desc">Скриншот интерфейса с демонстрационными данными: сводка, вкладки, общие папки и пользователи.</desc>
-  <image width="600" height="739"
-    xlink:href="data:image/webp;base64,
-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"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1109" viewBox="0 0 900 1109" role="img" aria-labelledby="title desc">
+<title id="title">Samba Admin — панель управления</title>
+<desc id="desc">Интерфейс панели с демонстрационными данными: сводка, вкладки, общие папки и пользователи.</desc>
+<rect width="900" height="1109" fill="#06110c"/>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;fill:#a9d8bd}
+.title{font-size:30px;font-weight:700;fill:#32e67b}.sub{font-size:15px;fill:#82aa94}
+.section{font-size:20px;font-weight:700;fill:#42e981}.label{font-size:15px;font-weight:700;fill:#4fd788}
+.small{font-size:13px}.tiny{font-size:12px}.value{font-size:30px;font-weight:700;fill:#48e683}
+.panel{fill:#081710;stroke:#286b45;stroke-width:1.5}.line{stroke:#286b45;stroke-width:1.5}
+.btn{fill:#0a1b12;stroke:#3c9d65;stroke-width:1.2}.danger{fill:#171313;stroke:#8b4554;stroke-width:1.2}
+.green{fill:#50e68a}.muted{fill:#6e9c81}.red{fill:#e78698}.white{fill:#d4ebdd}
+</style>
+<text x="35" y="48" class="title">Samba Admin — панель управления</text>
+<text x="35" y="75" class="sub">Реальный интерфейс · демонстрационные данные</text>
+<circle cx="53" cy="109" r="15" fill="#35d979"/><text x="53" y="115" text-anchor="middle" font-size="18" font-weight="700" fill="#06110c">1</text>
+<text x="80" y="116" class="section">Сводка и основные разделы</text>
+<rect x="35" y="140" width="830" height="245" rx="0" class="panel"/>
+<text x="53" y="166" class="small white">root@fileserver:~# samba-admin --panel</text>
+<text x="505" y="166" class="tiny muted">[ О проекте ]  [ GitHub ]</text>
+<circle cx="690" cy="161" r="6" fill="#e4c34d"/>
+<circle cx="709" cy="161" r="6" fill="#48b9dc"/>
+<circle cx="728" cy="161" r="6" fill="#dc684f"/>
+<circle cx="747" cy="161" r="6" fill="#c065c8"/>
+<circle cx="766" cy="161" r="6" fill="#d4d4d4"/>
+<text x="843" y="166" class="tiny muted" text-anchor="end">[ выйти ]</text>
+<line x1="35" y1="181" x2="865" y2="181" class="line"/>
+<rect x="50.0" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="145.0" y="233" class="value" text-anchor="middle">2</text>
+<text x="145.0" y="258" class="tiny muted" text-anchor="middle">шары</text>
+<rect x="252.5" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="347.5" y="233" class="value" text-anchor="middle">2/3</text>
+<text x="347.5" y="258" class="tiny muted" text-anchor="middle">пользователи с доступом</text>
+<rect x="455.0" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="550.0" y="233" class="value" text-anchor="middle">3</text>
+<text x="550.0" y="258" class="tiny muted" text-anchor="middle">файла в карантине</text>
+<rect x="657.5" y="198" width="190" height="75" rx="0" class="panel"/>
+<text x="752.5" y="233" class="value" text-anchor="middle">0</text>
+<text x="752.5" y="258" class="tiny muted" text-anchor="middle">ошибок</text>
+<rect x="50" y="290" width="225" height="26" rx="2" class="btn"/>
+<text x="162.5" y="308" class="tiny green" text-anchor="middle">[ Шары и пользователи ]</text>
+<rect x="287" y="290" width="115" height="26" rx="2" class="btn"/>
+<text x="344.5" y="308" class="tiny green" text-anchor="middle">[ Диски ]</text>
+<rect x="414" y="290" width="155" height="26" rx="2" class="btn"/>
+<text x="491.5" y="308" class="tiny green" text-anchor="middle">[ Мониторинг ]</text>
+<rect x="581" y="290" width="185" height="26" rx="2" class="btn"/>
+<text x="673.5" y="308" class="tiny green" text-anchor="middle">[ Active Directory ]</text>
+<rect x="778" y="290" width="87" height="26" rx="2" class="btn"/>
+<text x="821.5" y="308" class="tiny green" text-anchor="middle">[ Логи ]</text>
+<rect x="50" y="326" width="145" height="26" rx="2" class="btn"/>
+<text x="122.5" y="344" class="tiny green" text-anchor="middle">[ Администраторы ]</text>
+<rect x="207" y="326" width="120" height="26" rx="2" class="btn"/>
+<text x="267.0" y="344" class="tiny green" text-anchor="middle">[ Обновления ]</text>
+<circle cx="53" cy="422" r="15" fill="#35d979"/><text x="53" y="428" text-anchor="middle" font-size="18" font-weight="700" fill="#06110c">2</text>
+<text x="80" y="429" class="section">Шары, права доступа и пользователи</text>
+<rect x="35" y="452" width="830" height="370" rx="0" class="panel"/>
+<text x="53" y="480" class="label">ШАРЫ</text>
+<rect x="53" y="495" width="794" height="34" rx="0" class="panel"/>
+<text x="66" y="517" class="small muted">фильтр по имени шары…</text>
+<circle cx="63" cy="555" r="3" fill="#54e68b"/>
+<text x="75" y="560" class="small green">documents  /srv/documents  ·  staff  ·  OK</text>
+<text x="75" y="582" class="tiny muted">корзина: 3 файла · антивирус: вкл · квота: 50 ГБ</text>
+<text x="75" y="601" class="tiny muted">полный аудит: вкл · теневые копии: вкл</text>
+<rect x="480" y="542" width="85" height="26" rx="2" class="btn"/>
+<text x="522.5" y="560" class="tiny green" text-anchor="middle">read-only</text>
+<rect x="574" y="542" width="150" height="26" rx="2" class="btn"/>
+<text x="649.0" y="560" class="tiny green" text-anchor="middle">группа доступа</text>
+<rect x="733" y="542" width="114" height="26" rx="2" class="btn"/>
+<text x="790.0" y="560" class="tiny green" text-anchor="middle">доступ по IP</text>
+<rect x="510" y="575" width="130" height="26" rx="2" class="btn"/>
+<text x="575.0" y="593" class="tiny green" text-anchor="middle">типы файлов</text>
+<rect x="649" y="575" width="130" height="26" rx="2" class="btn"/>
+<text x="714.0" y="593" class="tiny green" text-anchor="middle">корзина (3)</text>
+<rect x="788" y="575" width="59" height="26" rx="2" class="danger"/>
+<text x="817.5" y="593" class="tiny red" text-anchor="middle">очистить</text>
+<rect x="555" y="608" width="100" height="26" rx="2" class="btn"/>
+<text x="605.0" y="626" class="tiny green" text-anchor="middle">антивирус</text>
+<rect x="664" y="608" width="90" height="26" rx="2" class="btn"/>
+<text x="709.0" y="626" class="tiny green" text-anchor="middle">квота</text>
+<rect x="763" y="608" width="84" height="26" rx="2" class="btn"/>
+<text x="805.0" y="626" class="tiny green" text-anchor="middle">бэкап</text>
+<circle cx="63" cy="660" r="3" fill="#54e68b"/>
+<text x="75" y="665" class="small green">public  /srv/public  ·  ГОСТЕВОЙ</text>
+<text x="75" y="687" class="tiny muted">гостевой доступ · 192.168.1.0/24</text>
+<rect x="390" y="646" width="85" height="26" rx="2" class="btn"/>
+<text x="432.5" y="664" class="tiny green" text-anchor="middle">read-only</text>
+<rect x="484" y="646" width="130" height="26" rx="2" class="btn"/>
+<text x="549.0" y="664" class="tiny green" text-anchor="middle">группа доступа</text>
+<rect x="623" y="646" width="110" height="26" rx="2" class="btn"/>
+<text x="678.0" y="664" class="tiny green" text-anchor="middle">доступ по IP</text>
+<rect x="742" y="646" width="105" height="26" rx="2" class="btn"/>
+<text x="794.5" y="664" class="tiny green" text-anchor="middle">типы файлов</text>
+<rect x="450" y="680" width="105" height="26" rx="2" class="btn"/>
+<text x="502.5" y="698" class="tiny green" text-anchor="middle">корзина</text>
+<rect x="564" y="680" width="100" height="26" rx="2" class="btn"/>
+<text x="614.0" y="698" class="tiny green" text-anchor="middle">антивирус</text>
+<rect x="673" y="680" width="80" height="26" rx="2" class="btn"/>
+<text x="713.0" y="698" class="tiny green" text-anchor="middle">квота</text>
+<rect x="762" y="680" width="85" height="26" rx="2" class="btn"/>
+<text x="804.5" y="698" class="tiny green" text-anchor="middle">бэкап</text>
+<rect x="530" y="713" width="140" height="26" rx="2" class="btn"/>
+<text x="600.0" y="731" class="tiny green" text-anchor="middle">теневые копии</text>
+<rect x="679" y="713" width="105" height="26" rx="2" class="btn"/>
+<text x="731.5" y="731" class="tiny green" text-anchor="middle">полный аудит</text>
+<rect x="793" y="713" width="54" height="26" rx="2" class="danger"/>
+<text x="820.0" y="731" class="tiny red" text-anchor="middle">убрать</text>
+<rect x="53" y="766" width="145" height="26" rx="2" class="btn"/>
+<text x="125.5" y="784" class="tiny green" text-anchor="middle">[ обновить список ]</text>
+<rect x="35" y="844" width="830" height="220" rx="0" class="panel"/>
+<text x="53" y="872" class="label">ПОЛЬЗОВАТЕЛИ И ДОСТУП К ШАРЕ</text>
+<rect x="53" y="888" width="794" height="34" rx="0" class="panel"/>
+<text x="66" y="910" class="small muted">фильтр по имени пользователя…</text>
+<circle cx="63" cy="942" r="3" fill="#54e68b"/>
+<text x="75" y="947" class="small green">ivan</text>
+<rect x="675" y="927" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="945" class="tiny green" text-anchor="middle">отключить шару</text>
+<rect x="795" y="927" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="945" class="tiny red" text-anchor="middle">удалить</text>
+<circle cx="63" cy="977" r="3" fill="#54e68b"/>
+<text x="75" y="982" class="small green">maria</text>
+<rect x="675" y="962" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="980" class="tiny green" text-anchor="middle">отключить шару</text>
+<rect x="795" y="962" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="980" class="tiny red" text-anchor="middle">удалить</text>
+<circle cx="63" cy="1012" r="3" fill="#54e68b"/>
+<text x="75" y="1017" class="small green">archive</text>
+<rect x="675" y="997" width="110" height="26" rx="2" class="btn"/>
+<text x="730.0" y="1015" class="tiny green" text-anchor="middle">включить шару</text>
+<rect x="795" y="997" width="52" height="26" rx="2" class="danger"/>
+<text x="821.0" y="1015" class="tiny red" text-anchor="middle">удалить</text>
+<rect x="53" y="1025" width="145" height="26" rx="2" class="btn"/>
+<text x="125.5" y="1043" class="tiny green" text-anchor="middle">[ обновить список ]</text>
+<text x="35" y="1092" class="tiny muted">На скриншоте показаны тестовые шары documents и public.</text>
 </svg>
