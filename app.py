@@ -29,6 +29,7 @@ from functools import wraps
 from threading import Lock
 
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, send_from_directory
+from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -51,7 +52,6 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # и в форме логина (скрытое поле), и в заголовке X-CSRFToken для всех
 # запросов из JS (см. общую функцию post() и несколько прямых fetch() в
 # index.html, которые её не используют — им токен добавлен так же).
-from flask_wtf.csrf import CSRFProtect
 csrf = CSRFProtect(app)
 
 AUDIT_LOG_PATH = os.environ.get("SAMBAPANEL_AUDIT_LOG", "/var/log/sambapanel/audit.log")
@@ -121,19 +121,21 @@ def _load_admins():
     return admins
 
 
+def _save_admins_unlocked(admins):
+    """Записывает admins.db атомарно. Вызыватель должен держать _ADMINS_LOCK."""
+    os.makedirs(os.path.dirname(ADMINS_DB_PATH) or ".", exist_ok=True)
+    tmp_path = ADMINS_DB_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        for username, pw_hash in admins.items():
+            f.write(f"{username}|{pw_hash}\n")
+    os.chmod(tmp_path, 0o600)
+    os.replace(tmp_path, ADMINS_DB_PATH)
+
+
 def _save_admins(admins):
-    """Перезаписывает admins.db целиком (та же идемпотентная логика, что и
-    у shares.db в остальном проекте) — запись через временный файл и
-    атомарный rename, чтобы параллельный запрос никогда не увидел файл в
-    наполовину записанном состоянии."""
+    """Перезаписывает admins.db целиком через временный файл и атомарный rename."""
     with _ADMINS_LOCK:
-        os.makedirs(os.path.dirname(ADMINS_DB_PATH) or ".", exist_ok=True)
-        tmp_path = ADMINS_DB_PATH + ".tmp"
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            for username, pw_hash in admins.items():
-                f.write(f"{username}|{pw_hash}\n")
-        os.chmod(tmp_path, 0o600)
-        os.replace(tmp_path, ADMINS_DB_PATH)
+        _save_admins_unlocked(admins)
 
 
 def _ensure_bootstrap_admin():
@@ -357,12 +359,16 @@ def api_create_admin():
     if len(password) < 8:
         return jsonify(ok=False, output="ERROR: пароль должен быть не короче 8 символов")
 
-    admins = _load_admins()
-    if username in admins:
-        return jsonify(ok=False, output=f"ERROR: администратор '{username}' уже существует")
-
-    admins[username] = generate_password_hash(password)
-    _save_admins(admins)
+    # Хеширование выполняем до блокировки: оно заметно дороже файловой записи.
+    # Весь цикл «прочитал → проверил → изменил → записал» должен быть атомарным,
+    # иначе два параллельных запроса перезапишут изменения друг друга.
+    pw_hash = generate_password_hash(password)
+    with _ADMINS_LOCK:
+        admins = _load_admins()
+        if username in admins:
+            return jsonify(ok=False, output=f"ERROR: администратор '{username}' уже существует")
+        admins[username] = pw_hash
+        _save_admins_unlocked(admins)
     audit_log(f"create_admin {username}", True)
     return jsonify(ok=True, output=f"OK: администратор '{username}' создан")
 
@@ -373,16 +379,16 @@ def api_delete_admin():
     data = request.get_json(force=True)
     username = (data.get("username") or "").strip().lower()
 
-    admins = _load_admins()
-    if username not in admins:
-        return jsonify(ok=False, output=f"ERROR: администратор '{username}' не найден")
-    if username == session.get("username"):
-        return jsonify(ok=False, output="ERROR: нельзя удалить учётку, под которой вы сейчас вошли")
-    if len(admins) <= 1:
-        return jsonify(ok=False, output="ERROR: нельзя удалить последнего администратора — панель останется совсем без доступа")
-
-    del admins[username]
-    _save_admins(admins)
+    with _ADMINS_LOCK:
+        admins = _load_admins()
+        if username not in admins:
+            return jsonify(ok=False, output=f"ERROR: администратор '{username}' не найден")
+        if username == session.get("username"):
+            return jsonify(ok=False, output="ERROR: нельзя удалить учётку, под которой вы сейчас вошли")
+        if len(admins) <= 1:
+            return jsonify(ok=False, output="ERROR: нельзя удалить последнего администратора — панель останется совсем без доступа")
+        del admins[username]
+        _save_admins_unlocked(admins)
     audit_log(f"delete_admin {username}", True)
     return jsonify(ok=True, output=f"OK: администратор '{username}' удалён")
 
@@ -395,16 +401,16 @@ def api_change_own_password():
     new_password = data.get("new_password") or ""
 
     username = session.get("username")
-    admins = _load_admins()
-    pw_hash = admins.get(username)
-    if not pw_hash or not check_password_hash(pw_hash, current_password):
-        audit_log("change_own_password", False, "неверный текущий пароль")
-        return jsonify(ok=False, output="ERROR: текущий пароль указан неверно")
-    if len(new_password) < 8:
-        return jsonify(ok=False, output="ERROR: новый пароль должен быть не короче 8 символов")
-
-    admins[username] = generate_password_hash(new_password)
-    _save_admins(admins)
+    with _ADMINS_LOCK:
+        admins = _load_admins()
+        pw_hash = admins.get(username)
+        if not pw_hash or not check_password_hash(pw_hash, current_password):
+            audit_log("change_own_password", False, "неверный текущий пароль")
+            return jsonify(ok=False, output="ERROR: текущий пароль указан неверно")
+        if len(new_password) < 8:
+            return jsonify(ok=False, output="ERROR: новый пароль должен быть не короче 8 символов")
+        admins[username] = generate_password_hash(new_password)
+        _save_admins_unlocked(admins)
     audit_log("change_own_password", True)
     return jsonify(ok=True, output="OK: пароль изменён")
 
@@ -1243,6 +1249,7 @@ def api_create_iso_directory():
 
 UPLOAD_STAGING_DIR = "/opt/sambapanel/uploads"
 ISO_FILENAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,200}\.iso$", re.IGNORECASE)
+ISO_UPLOAD_CHUNK_MAX_BYTES = 10 * 1024 * 1024  # соответствует ISO_CHUNK_SIZE в index.html
 
 
 def _upload_meta_path(session_id):
@@ -1402,12 +1409,33 @@ def api_iso_upload_chunk():
     if not meta:
         return jsonify(ok=False, output="ERROR: сессия загрузки не найдена (истекла или отменена)"), 404
 
+    if request.content_length is not None and request.content_length > ISO_UPLOAD_CHUNK_MAX_BYTES:
+        return jsonify(ok=False, output="ERROR: кусок данных превышает 10 МиБ"), 413
     chunk_data = request.get_data()
     if not chunk_data:
         return jsonify(ok=False, output="ERROR: пустой кусок данных"), 400
+    if len(chunk_data) > ISO_UPLOAD_CHUNK_MAX_BYTES:
+        return jsonify(ok=False, output="ERROR: кусок данных превышает 10 МиБ"), 413
+
+    total_size = meta.get("total_size")
+    if not isinstance(total_size, int) or total_size <= 0:
+        return jsonify(ok=False, output="ERROR: повреждены метаданные загрузки"), 400
 
     part_path = meta["part_path"]
     try:
+        current_size = os.path.getsize(part_path)
+        # Запрещаем дыры в sparse-файле: размер файла тогда перестаёт показывать
+        # реально полученный непрерывный префикс, а докачка пропускает данные.
+        if offset > current_size:
+            return jsonify(ok=False, output=(
+                f"ERROR: смещение {offset} превышает полученный размер {current_size} — "
+                "куски должны продолжать файл без пропусков"
+            )), 400
+        if offset + len(chunk_data) > total_size:
+            return jsonify(ok=False, output=(
+                f"ERROR: кусок выходит за заявленный размер файла ({total_size} байт)"
+            )), 400
+
         # r+b, а не ab — пишем ИМЕННО по смещению, а не всегда в конец файла.
         # Это делает повторную отправку того же куска (после обрыва связи,
         # когда клиент не дождался ответа, хотя запись уже прошла) полностью

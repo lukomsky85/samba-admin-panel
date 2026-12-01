@@ -7,6 +7,8 @@ test_app_smoke.py — базовые дымовые тесты Flask-прило�
 import os
 import re
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -228,3 +230,103 @@ def test_change_own_password_requires_correct_current(authed_client):
         headers={"X-CSRFToken": token},
     )
     assert r.get_json()["ok"] is False
+
+
+# --- Параллельные запросы не должны терять учётки администраторов ---
+
+def test_concurrent_admin_creation_preserves_all_accounts():
+    usernames = [f"admin{i}" for i in range(6)]
+    barrier = threading.Barrier(len(usernames))
+
+    def create_admin(username):
+        barrier.wait()
+        # Прямой вызов view изолирует тест от CSRF и сетевого слоя, но выполняет
+        # тот же код работы с admins.db в разных потоках, как gunicorn gthread.
+        with appmod.app.test_request_context(
+            "/api/create_admin",
+            method="POST",
+            json={"username": username, "password": "parallel-password-123"},
+        ):
+            from flask import session
+            session["authed"] = True
+            session["username"] = "admin"
+            response = appmod.api_create_admin()
+            return response.get_json()
+
+    with ThreadPoolExecutor(max_workers=len(usernames)) as pool:
+        results = list(pool.map(create_admin, usernames))
+
+    assert all(result["ok"] for result in results)
+    admins = appmod._load_admins()
+    assert set(usernames).issubset(admins)
+
+
+# --- Части ISO не должны создавать дыры или выходить за размер файла ---
+
+def _iso_upload_csrf_headers(client):
+    token = re.search(
+        r'const CSRF_TOKEN = "([^"]+)"', client.get("/").get_data(as_text=True)
+    ).group(1)
+    return {"X-CSRFToken": token}
+
+
+def _init_iso_upload(client, tmp_path, total_size=10):
+    dest_dir = tmp_path / "dest"
+    staging_dir = tmp_path / "uploads"
+    dest_dir.mkdir()
+    staging_dir.mkdir()
+    response = client.post(
+        "/api/iso_upload_init",
+        json={"filename": "test.iso", "dest_dir": str(dest_dir), "total_size": total_size},
+        headers=_iso_upload_csrf_headers(client),
+    )
+    data = response.get_json()
+    assert data["ok"] is True
+    return data["session_id"]
+
+
+@pytest.mark.parametrize("offset,payload", [
+    (1, b"12345"),  # пропуск первого байта создаст sparse-файл
+    (9, b"12"),     # последний кусок выходит за заявленные 10 байт
+])
+def test_iso_upload_rejects_invalid_chunk_position(
+    authed_client, monkeypatch, tmp_path, offset, payload
+):
+    monkeypatch.setattr(appmod, "run_helper", lambda *a, **k: (True, "OK"))
+    monkeypatch.setattr(appmod, "UPLOAD_STAGING_DIR", str(tmp_path / "uploads"))
+    session_id = _init_iso_upload(authed_client, tmp_path)
+
+    response = authed_client.post(
+        f"/api/iso_upload_chunk?session_id={session_id}&offset={offset}",
+        data=payload,
+        content_type="application/octet-stream",
+        headers=_iso_upload_csrf_headers(authed_client),
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["ok"] is False
+    meta = appmod._load_upload_meta(session_id)
+    assert os.path.getsize(meta["part_path"]) == 0
+
+
+def test_iso_upload_accepts_contiguous_chunk_and_idempotent_retry(
+    authed_client, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(appmod, "run_helper", lambda *a, **k: (True, "OK"))
+    monkeypatch.setattr(appmod, "UPLOAD_STAGING_DIR", str(tmp_path / "uploads"))
+    session_id = _init_iso_upload(authed_client, tmp_path, total_size=4)
+    headers = _iso_upload_csrf_headers(authed_client)
+
+    for _ in range(2):
+        response = authed_client.post(
+            f"/api/iso_upload_chunk?session_id={session_id}&offset=0",
+            data=b"1234",
+            content_type="application/octet-stream",
+            headers=headers,
+        )
+        assert response.status_code == 200
+        assert response.get_json()["bytes_received"] == 4
+
+    meta = appmod._load_upload_meta(session_id)
+    with open(meta["part_path"], "rb") as f:
+        assert f.read() == b"1234"
