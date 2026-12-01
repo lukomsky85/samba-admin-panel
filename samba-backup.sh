@@ -60,10 +60,11 @@ while IFS='|' read -r name path group writable hosts veto recycle retention av q
     tmp_archive="${archive}.tmp"
 
     log "шара '$name': архивирую $path -> $archive"
-    # исключаем служебные папки самой панели (корзина, карантин) — бэкапим
-    # реальные данные пользователя, а не наш собственный служебный мусор
+    # Исключаем служебные папки самой панели. В частности, .snapshots содержит
+    # полные деревья хардлинков: включение их в каждый архив многократно
+    # дублирует данные и резко увеличивает размер резервной копии.
     if tar czf "$tmp_archive" \
-        --exclude="./.recycle" --exclude="./.quarantine" \
+        --exclude="./.recycle" --exclude="./.quarantine" --exclude="./.snapshots" \
         -C "$path" . 2>/var/log/sambapanel/backup-${name}.err; then
         mv "$tmp_archive" "$archive"
         # www-panel должен уметь ЧИТАТЬ архив, чтобы отдать его на скачивание
